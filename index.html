@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pemendek Link Praktis</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        body {
+            background-color: #f4f6f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            width: 100%;
+            max-width: 480px;
+        }
+        h2 {
+            margin-top: 0;
+            color: #1e293b;
+            text-align: center;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #475569;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+        }
+        input:focus {
+            border-color: #2563eb;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background-color: #1d4ed8;
+        }
+        .result-box {
+            margin-top: 20px;
+            padding: 15px;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            display: none;
+        }
+        .result-url {
+            word-break: break-all;
+            color: #1e40af;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 10px;
+            display: block;
+        }
+        .copy-btn {
+            background-color: #10b981;
+            padding: 8px;
+            font-size: 13px;
+        }
+        .copy-btn:hover {
+            background-color: #059669;
+        }
+        .redirect-msg {
+            text-align: center;
+            color: #475569;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <!-- Tampilan saat proses redirect -->
+    <div id="redirectScreen" class="redirect-msg">
+        <h3>Mengalihkan halaman...</h3>
+        <p>Tunggu sebentar, kamu sedang diarahkan ke tujuan.</p>
+    </div>
+
+    <!-- Tampilan utama pembuat link -->
+    <div id="mainScreen">
+        <h2>🔗 Pemendek Link</h2>
+        <div class="form-group">
+            <label for="longUrl">Masukkan Link Panjang:</label>
+            <input type="url" id="longUrl" placeholder="https://contoh-link-yang-sangat-panjang.com/..." required>
+        </div>
+        <button onclick="pendekkanLink()">Pendekkan Link</button>
+
+        <div class="result-box" id="resultBox">
+            <label>Link Pendek Kamu:</label>
+            <a href="#" id="shortUrlDisplay" class="result-url" target="_blank"></a>
+            <button class="copy-btn" onclick="salinLink()">Salin Link</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 1. CEK APAKAH ADA LINK YANG HARUS DI-REDIRECT SAAT HALAMAN DIBUKA
+    window.onload = function() {
+        const hash = window.location.hash.substring(1); // Ambil teks setelah tanda #
+        if (hash) {
+            try {
+                // Decode kembali dari Base64 ke URL asli
+                const decodedUrl = decodeURIComponent(escape(atob(hash)));
+                if (decodedUrl.startsWith('http://') || decodedUrl.startsWith('https://')) {
+                    document.getElementById('mainScreen').style.display = 'none';
+                    document.getElementById('redirectScreen').style.display = 'block';
+                    window.location.replace(decodedUrl);
+                }
+            } catch (e) {
+                console.error("Link tidak valid:", e);
+            }
+        }
+    };
+
+    // 2. FUNGSI MEMBUAT LINK PENDEK
+    function pendekkanLink() {
+        const input = document.getElementById('longUrl').value.trim();
+        
+        if (!input) {
+            alert("Masukkan link terlebih dahulu!");
+            return;
+        }
+
+        // Pastikan diawali http:// atau https://
+        let validUrl = input;
+        if (!validUrl.startsWith('http://') && !validUrl.startsWith('https://')) {
+            validUrl = 'https://' + validUrl;
+        }
+
+        // Encode URL ke Base64 agar ringkas dan aman di URL
+        const encoded = btoa(unescape(encodeURIComponent(validUrl)));
+        
+        // Gabungkan dengan URL website GitHub Pages kamu
+        const baseUrl = window.location.origin + window.location.pathname;
+        const shortUrl = `${baseUrl}#${encoded}`;
+
+        // Tampilkan hasil
+        const display = document.getElementById('shortUrlDisplay');
+        display.href = shortUrl;
+        display.textContent = shortUrl;
+        document.getElementById('resultBox').style.display = 'block';
+    }
+
+    // 3. FUNGSI SALIN KE CLIPBOARD
+    function salinLink() {
+        const shortUrl = document.getElementById('shortUrlDisplay').textContent;
+        navigator.clipboard.writeText(shortUrl).then(() => {
+            const btn = document.querySelector('.copy-btn');
+            btn.textContent = "Berhasil Disalin! ✓";
+            setTimeout(() => {
+                btn.textContent = "Salin Link";
+            }, 2000);
+        });
+    }
+</script>
+
+</body>
+</html>
